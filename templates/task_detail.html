@@ -1,0 +1,160 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ task.subject }} · Private ERP{% endblock %}
+{% block content %}
+{% set active = "tasks" %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">✅ <span class="highlight">{{ task.subject }}</span></div>
+    <div class="page-subtitle">
+      <span class="badge {% if task.assignee == 'Faris' %}bg-orange{% else %}bg-green{% endif %}">{{ task.assignee }}</span>
+      · <span class="badge {% if task.status == 'Completed' %}bg-green{% elif task.status == 'Working' %}bg-orange{% elif task.status == 'Pending Review' %}bg-purple{% else %}bg-gray{% endif %}">{{ task.status }}</span>
+      · Priority: <span class="badge {% if task.priority == 'High' %}bg-red{% elif task.priority == 'Medium' %}bg-orange{% else %}bg-gray{% endif %}">{{ task.priority }}</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="/tasks/{{ task.id }}/edit" class="btn btn-outline btn-sm">✏️ Sửa</a>
+    <a href="/tasks" class="btn btn-outline btn-sm">← Tất cả tasks</a>
+  </div>
+</div>
+
+<div class="detail-grid" style="grid-template-columns:1fr 320px">
+  <div>
+    <!-- Main Task Info -->
+    <div class="detail-card" style="margin-bottom:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="detail-field">
+          <span class="field-label">Dự án</span>
+          <span class="field-value">{% if task.project %}{{ task.project.name }}{% else %}—{% endif %}</span>
+        </div>
+        <div class="detail-field">
+          <span class="field-label">Tiến độ</span>
+          <div class="field-value">
+            <div class="progress-bar" style="width:120px;display:inline-block;vertical-align:middle">
+              <div class="progress-fill {% if task.progress >= 100 %}pf-green{% elif task.progress >= 50 %}pf-orange{% else %}pf-red{% endif %}" style="width:{{ task.progress }}%"></div>
+            </div>
+            <span style="font-size:13px;margin-left:6px">{{ task.progress|int }}%</span>
+          </div>
+        </div>
+        {% if task.parent %}
+        <div class="detail-field">
+          <span class="field-label">Task cha</span>
+          <span class="field-value"><a href="/tasks/{{ task.parent.id }}" class="link">{{ task.parent.subject }}</a></span>
+        </div>
+        {% endif %}
+        {% if task.exp_start_date %}
+        <div class="detail-field">
+          <span class="field-label">Bắt đầu</span>
+          <span class="field-value">{{ task.exp_start_date }}</span>
+        </div>
+        {% endif %}
+        {% if task.exp_end_date %}
+        <div class="detail-field">
+          <span class="field-label">Deadline</span>
+          <span class="field-value">{{ task.exp_end_date }}</span>
+        </div>
+        {% endif %}
+        {% if task.completed_on %}
+        <div class="detail-field">
+          <span class="field-label">Hoàn thành</span>
+          <span class="field-value">{{ task.completed_on.strftime('%Y-%m-%d %H:%M') if task.completed_on else '' }}</span>
+        </div>
+        {% endif %}
+      </div>
+      {% if task.description %}
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="field-label" style="margin-bottom:4px">📝 Mô tả</div>
+        <div style="font-size:14px;line-height:1.6;white-space:pre-wrap">{{ task.description }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Section A — Comments 💬 -->
+    <div class="detail-card" style="margin-bottom:16px">
+      <h3>💬 Comments</h3>
+      {% if comments %}
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">
+        {% for c in comments %}
+        <div style="padding:10px;background:var(--surface2);border-radius:8px;font-size:13px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span>
+              <span class="badge {% if c.author == 'Faris' %}bg-orange{% else %}bg-green{% endif %}" style="font-size:11px">{{ c.author }}</span>
+              <span style="color:var(--text2);font-size:11px;margin-left:6px">{{ c.created_at.strftime('%Y-%m-%d %H:%M') if c.created_at else '' }}</span>
+            </span>
+            <form method="post" action="/comments/{{ c.id }}/delete" style="display:inline">
+              <button type="submit" class="btn-icon" style="background:none;border:none;cursor:pointer;color:var(--text2);font-size:12px" title="Xoá" onclick="return confirm('Xoá comment này?')">🗑️</button>
+            </form>
+          </div>
+          <div style="white-space:pre-wrap;color:var(--text);line-height:1.5">{{ c.content }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty" style="padding:12px">Chưa có comment nào</div>
+      {% endif %}
+      <form method="post" action="/tasks/{{ task.id }}/comment" style="border-top:1px solid var(--border);padding-top:12px">
+        <div style="display:flex;gap:8px;align-items:flex-start">
+          <select name="author" style="width:100px;font-size:12px;padding:6px">
+            <option value="Faris" {% if task.assignee == 'Faris' %}selected{% endif %}>👤 Faris</option>
+            <option value="Onyx" {% if task.assignee == 'Onyx' %}selected{% endif %}>🐿️ Onyx</option>
+          </select>
+          <textarea name="content" rows="2" placeholder="Viết comment..." required style="flex:1;font-size:13px;padding:6px 10px"></textarea>
+          <button type="submit" class="btn btn-accent btn-sm" style="white-space:nowrap">Gửi</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Section B — Sub-tasks 📂 -->
+    <div class="detail-card" style="margin-bottom:16px">
+      <h3>📂 Sub-tasks <span style="font-weight:400;color:var(--text2);font-size:12px">({{ children|length }})</span></h3>
+      {% if children %}
+      <div class="tbl-wrap" style="border:none;padding:0">
+        <table style="min-width:auto">
+          <thead><tr><th>Task</th><th>Người</th><th>Trạng thái</th><th>Tiến độ</th></tr></thead>
+          <tbody>
+            {% for ch in children %}
+            <tr>
+              <td><a href="/tasks/{{ ch.id }}" class="link">{{ ch.subject[:40] }}{% if ch.subject|length > 40 %}…{% endif %}</a></td>
+              <td>{{ ch.assignee }}</td>
+              <td><span class="badge {% if ch.status == 'Completed' %}bg-green{% elif ch.status == 'Working' %}bg-orange{% elif ch.status == 'Pending Review' %}bg-purple{% else %}bg-gray{% endif %}">{{ ch.status }}</span></td>
+              <td><div class="progress-bar"><div class="progress-fill {% if ch.progress >= 100 %}pf-green{% elif ch.progress >= 50 %}pf-orange{% else %}pf-red{% endif %}" style="width:{{ ch.progress }}%"></div></div></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty" style="padding:12px">Chưa có sub-task</div>
+      {% endif %}
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+        <a href="/tasks/new?parent={{ task.id }}&project={{ task.project_id }}" class="btn btn-accent btn-sm">➕ Thêm sub-task</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar: File References -->
+  <div>
+    <!-- Section C — File References 📎 -->
+    <div class="detail-card">
+      <h3>📎 File / Báo cáo</h3>
+      {% if file_refs_list %}
+      <ul style="padding-left:20px;margin:8px 0;font-size:13px;line-height:1.8">
+        {% for ref in file_refs_list %}
+        <li>
+          {% if ref.startswith('http://') or ref.startswith('https://') %}
+            <a href="{{ ref }}" target="_blank" style="color:var(--accent);text-decoration:none">🔗 {{ ref }}</a>
+          {% elif ref.startswith('RPT-') or ref.startswith('R') and ref|length > 3 %}
+            📄 {{ ref }}
+          {% else %}
+            📁 {{ ref }}
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty" style="padding:12px">Chưa có file / báo cáo đính kèm</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

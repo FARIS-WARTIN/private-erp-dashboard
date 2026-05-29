@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ report.title }} · Private ERP{% endblock %}
+{% block content %}
+{% set active = "reports" %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">📝 <span class="highlight">{{ report.title }}</span></div>
+    <div class="page-subtitle">
+      <span class="badge {% if report.report_type == 'daily' %}bg-green{% elif report.report_type == 'weekly' %}bg-orange{% elif report.report_type == 'technical' %}bg-blue{% else %}bg-gray{% endif %}">{{ report.report_type }}</span>
+      · {{ report.author }} · {{ report.created_at.strftime('%Y-%m-%d') if report.created_at else '' }}
+      {% if report.project and report.project.name %} · <span class="badge bg-blue">{{ report.project.name }}</span>{% endif %}
+    </div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="/reports/{{ report.id }}/edit" class="btn btn-outline btn-sm">✏️ Sửa</a>
+    <a href="/reports" class="btn btn-outline btn-sm">← Tất cả báo cáo</a>
+  </div>
+</div>
+
+<div class="detail-card">
+  <div style="font-size:14px;line-height:1.7;white-space:pre-wrap;font-family:monospace;background:var(--surface2);padding:16px;border-radius:8px">{{ report.content }}</div>
+</div>
+{% endblock %}

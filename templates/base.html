@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Dashboard{% endblock %} · CTUAV</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="/static/logo.png" alt="CTUAV" class="brand-logo">
+      <div class="brand-text">
+        <span class="brand-title">CTUAV</span>
+        <span class="brand-sub">Quản lý công việc</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/" class="nav-item {% if active == 'dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="/projects" class="nav-item {% if active == 'projects' %}active{% endif %}">Dự án</a>
+      <a href="/tasks" class="nav-item {% if active == 'tasks' %}active{% endif %}">Công việc</a>
+      <a href="/reports" class="nav-item {% if active == 'reports' %}active{% endif %}">Báo cáo</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-clock" id="clock"></div>
+    </div>
+  </aside>
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script>
+function updateClock() {
+  const now = new Date();
+  const opts = { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'Asia/Bangkok' };
+  document.getElementById('clock').textContent = now.toLocaleTimeString('vi-VN', opts);
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

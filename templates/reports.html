@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo · Private ERP{% endblock %}
+{% block content %}
+{% set active = "reports" %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">📝 <span class="highlight">Báo cáo</span></div>
+    <div class="page-subtitle">Tất cả báo cáo và ghi chú</div>
+  </div>
+  <a href="/reports/new" class="btn btn-accent">📝 Báo cáo mới</a>
+</div>
+
+<div class="filters">
+  <label>Loại:</label>
+  <select id="fType" onchange="applyFilters()">
+    <option value="all">Tất cả</option>
+    <option value="daily">📅 Daily</option>
+    <option value="weekly">📆 Weekly</option>
+    <option value="technical">🔧 Technical</option>
+    <option value="note">📝 Note</option>
+  </select>
+  <span class="filter-sep">|</span>
+  <label>Dự án:</label>
+  <select id="fProject" onchange="applyFilters()">
+    <option value="all">Tất cả</option>
+    {% for p in projects %}
+    <option value="{{ p.id }}">{{ p.name }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Tiêu đề</th><th>Dự án</th><th>Loại</th><th>Tác giả</th><th>Ngày tạo</th><th></th></tr></thead>
+    <tbody>
+      {% for r in reports %}
+      <tr class="report-row" data-type="{{ r.report_type }}" data-project="{{ r.project_id }}">
+        <td><a href="/reports/{{ r.id }}" class="link">{{ r.title[:60] }}{% if r.title|length > 60 %}…{% endif %}</a></td>
+        <td>{% if r.project %}<span class="badge bg-blue">{{ r.project.name[:20] }}</span>{% endif %}</td>
+        <td><span class="badge {% if r.report_type == 'daily' %}bg-green{% elif r.report_type == 'weekly' %}bg-orange{% elif r.report_type == 'technical' %}bg-blue{% else %}bg-gray{% endif %}">{{ r.report_type }}</span></td>
+        <td>{{ r.author }}</td>
+        <td style="font-size:12px;color:var(--text2)">{{ r.created_at.strftime('%Y-%m-%d') if r.created_at else '' }}</td>
+        <td>
+          <a href="/reports/{{ r.id }}/edit" class="btn-icon" title="Sửa">✏️</a>
+          <form action="/reports/{{ r.id }}/delete" method="post" style="display:inline" onsubmit="return confirm('Xóa báo cáo này?')">
+            <button class="btn-icon" title="Xóa">🗑️</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">Chưa có báo cáo nào. <a href="/reports/new" class="link">Viết báo cáo đầu tiên</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+function applyFilters() {
+  const type = document.getElementById('fType').value;
+  const project = document.getElementById('fProject').value;
+  document.querySelectorAll('.report-row').forEach(row => {
+    const t = row.dataset.type;
+    const p = row.dataset.project;
+    row.style.display = (type === 'all' || t === type) && (project === 'all' || p === project) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

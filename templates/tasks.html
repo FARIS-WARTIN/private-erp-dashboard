@@ -1,0 +1,94 @@
+﻿{% extends "base.html" %}
+{% block title %}Công việc · Private ERP{% endblock %}
+{% block content %}
+{% set active = "tasks" %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">✅ <span class="highlight">Công việc</span></div>
+    <div class="page-subtitle">Tất cả tasks</div>
+  </div>
+  <a href="/tasks/new" class="btn btn-accent">➕ Task mới</a>
+</div>
+
+<div class="filters">
+  <label>Trạng thái:</label>
+  <select id="fStatus" onchange="applyFilters()">
+    <option value="all">Tất cả</option>
+    <option value="Open">📝 Mở</option>
+    <option value="Working">⚙️ Đang làm</option>
+    <option value="Pending Review">🔍 Chờ duyệt</option>
+    <option value="Completed">✅ Hoàn thành</option>
+  </select>
+  <span class="filter-sep">|</span>
+  <label>Người:</label>
+  <select id="fAssignee" onchange="applyFilters()">
+    <option value="all">Tất cả</option>
+    <option value="Faris">👤 Faris</option>
+    <option value="Onyx">🐿️ Onyx</option>
+  </select>
+  <span class="filter-sep">|</span>
+  <label>Priority:</label>
+  <select id="fPriority" onchange="applyFilters()">
+    <option value="all">Tất cả</option>
+    <option value="High">🔴 High</option>
+    <option value="Medium">🟡 Medium</option>
+    <option value="Low">🟢 Low</option>
+  </select>
+  <span class="filter-sep">|</span>
+  <label>Dự án:</label>
+  <select id="fProject" onchange="applyFilters()">
+    <option value="all">Tất cả</option>
+    {% for p in projects %}
+    <option value="{{ p.id }}">{{ p.name }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Task</th><th>Dự án</th><th>Người</th><th>Priority</th><th>Trạng thái</th><th>Tiến độ</th><th>Deadline</th><th></th></tr></thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr class="task-row" data-status="{{ t.status }}" data-assignee="{{ t.assignee }}" data-priority="{{ t.priority }}" data-project="{{ t.project_id }}">
+        <td><a href="/tasks/{{ t.id }}" class="link">{{ t.subject[:55] }}{% if t.subject|length > 55 %}…{% endif %}</a></td>
+        <td>{% if t.project %}<span class="badge bg-blue">{{ t.project.name[:20] }}</span>{% endif %}</td>
+        <td><span class="badge {% if t.assignee == 'Faris' %}bg-orange{% else %}bg-green{% endif %}">{{ t.assignee }}</span></td>
+        <td><span class="badge {% if t.priority == 'High' %}bg-red{% elif t.priority == 'Medium' %}bg-orange{% else %}bg-gray{% endif %}">{{ t.priority }}</span></td>
+        <td><span class="badge {% if t.status == 'Completed' %}bg-green{% elif t.status == 'Working' %}bg-orange{% elif t.status == 'Pending Review' %}bg-purple{% else %}bg-gray{% endif %}">{{ t.status }}</span></td>
+        <td><div class="progress-bar"><div class="progress-fill {% if t.progress >= 100 %}pf-green{% elif t.progress >= 50 %}pf-orange{% else %}pf-red{% endif %}" style="width:{{ t.progress }}%"></div></div></td>
+        <td style="font-size:12px;color:var(--text2)">{% if t.exp_end_date %}{{ t.exp_end_date }}{% endif %}</td>
+        <td>
+          <a href="/tasks/{{ t.id }}/edit" class="btn-icon" title="Sửa">✏️</a>
+          <form action="/tasks/{{ t.id }}/delete" method="post" style="display:inline" onsubmit="return confirm('Xóa task này?')">
+            <button class="btn-icon" title="Xóa">🗑️</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">Chưa có công việc nào. <a href="/tasks/new" class="link">Tạo task đầu tiên</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+function applyFilters() {
+  const status = document.getElementById('fStatus').value;
+  const assignee = document.getElementById('fAssignee').value;
+  const priority = document.getElementById('fPriority').value;
+  const project = document.getElementById('fProject').value;
+  document.querySelectorAll('.task-row').forEach(row => {
+    const s = row.dataset.status;
+    const a = row.dataset.assignee;
+    const p = row.dataset.priority;
+    const pj = row.dataset.project;
+    const sMatch = status === 'all' || s === status;
+    const aMatch = assignee === 'all' || a === assignee;
+    const pMatch = priority === 'all' || p === priority;
+    const pjMatch = project === 'all' || pj === project;
+    row.style.display = sMatch && aMatch && pMatch && pjMatch ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

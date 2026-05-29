@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dự án · Private ERP{% endblock %}
+{% block content %}
+{% set active = "projects" %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">📂 <span class="highlight">Dự án</span></div>
+    <div class="page-subtitle">Quản lý tất cả dự án</div>
+  </div>
+  <a href="/projects/new" class="btn btn-accent">➕ Dự án mới</a>
+</div>
+
+<div class="filters">
+  <label>Trạng thái:</label>
+  <select id="fStatus" onchange="applyFilters()">
+    <option value="all">Tất cả</option>
+    <option value="Open">📝 Mở</option>
+    <option value="Working">⚙️ Đang làm</option>
+    <option value="Completed">✅ Hoàn thành</option>
+    <option value="Cancelled">❌ Hủy</option>
+  </select>
+  <span class="filter-sep">|</span>
+  <label>Tag:</label>
+  <select id="fTag" onchange="applyFilters()">
+    <option value="all">Tất cả</option>
+    {% for tag in tags %}
+    <option value="{{ tag }}">{{ tag }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Mã</th><th>Tên dự án</th><th>Tag</th><th>Trạng thái</th><th>Tiến độ</th><th>Tasks</th><th>Hạn</th><th></th></tr></thead>
+    <tbody>
+      {% for p in projects %}
+      <tr class="proj-row" data-status="{{ p.status }}" data-tag="{{ p.tag }}">
+        <td style="font-size:11px;color:var(--text2);font-family:monospace">{{ p.code }}</td>
+        <td><a href="/projects/{{ p.id }}" class="link">{{ p.name }}</a></td>
+        <td><span class="badge bg-blue">{{ p.tag }}</span></td>
+        <td><span class="badge {% if p.status == 'Completed' %}bg-green{% elif p.status == 'Working' %}bg-orange{% elif p.status == 'Cancelled' %}bg-red{% else %}bg-gray{% endif %}">{{ p.status }}</span></td>
+        <td><div class="progress-bar"><div class="progress-fill {% if p.percent >= 100 %}pf-green{% elif p.percent >= 50 %}pf-orange{% else %}pf-red{% endif %}" style="width:{{ p.percent }}%"></div></div></td>
+        <td>{{ p.task_count }}</td>
+        <td style="font-size:12px;color:var(--text2)">{% if p.end_date %}{{ p.end_date }}{% endif %}</td>
+        <td>
+          <a href="/projects/{{ p.id }}/edit" class="btn-icon" title="Sửa">✏️</a>
+          <form action="/projects/{{ p.id }}/delete" method="post" style="display:inline" onsubmit="return confirm('Xóa dự án này?')">
+            <button class="btn-icon" title="Xóa">🗑️</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">Chưa có dự án nào. <a href="/projects/new" class="link">Tạo dự án đầu tiên</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+function applyFilters() {
+  const status = document.getElementById('fStatus').value;
+  const tag = document.getElementById('fTag').value;
+  document.querySelectorAll('.proj-row').forEach(row => {
+    const s = row.dataset.status;
+    const t = row.dataset.tag;
+    const sMatch = status === 'all' || s === status;
+    const tMatch = tag === 'all' || t === tag;
+    row.style.display = sMatch && tMatch ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

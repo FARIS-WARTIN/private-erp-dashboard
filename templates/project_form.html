@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ "Sửa" if project else "Tạo" }} dự án · Private ERP{% endblock %}
+{% block content %}
+{% set active = "projects" %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ "✏️" if project else "➕" }} <span class="highlight">{{ "Sửa" if project else "Tạo" }} dự án</span></div>
+  </div>
+  <a href="/projects" class="btn btn-outline btn-sm">← Quay lại</a>
+</div>
+
+<div style="max-width:600px">
+  <form method="post" class="detail-card">
+    <div class="form-group">
+      <label>Tên dự án *</label>
+      <input type="text" name="name" required value="{{ project.name if project else '' }}" placeholder="VD: CT Atlas Basemap">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Mã dự án *</label>
+        <input type="text" name="code" required value="{{ project.code if project else '' }}" placeholder="VD: PRJ-004">
+      </div>
+      <div class="form-group">
+        <label>Tag</label>
+        <input type="text" name="tag" value="{{ project.tag if project else '' }}" placeholder="VD: WebGIS, AI, Chiến lược">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Mô tả</label>
+      <textarea name="description" rows="3" placeholder="Mô tả dự án...">{{ project.description if project else '' }}</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Trạng thái</label>
+        <select name="status">
+          {% for s in ['Open','Working','Completed','Cancelled'] %}
+          <option value="{{ s }}" {% if project and project.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select name="priority">
+          {% for p in ['High','Medium','Low'] %}
+          <option value="{{ p }}" {% if project and project.priority == p %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Ngày bắt đầu</label>
+        <input type="date" name="start_date" value="{{ project.start_date if project else '' }}">
+      </div>
+      <div class="form-group">
+        <label>Hạn chót</label>
+        <input type="date" name="end_date" value="{{ project.end_date if project else '' }}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Tiến độ %</label>
+      <input type="number" name="percent" min="0" max="100" value="{{ project.percent|int if project else 0 }}">
+    </div>
+    <div class="modal-actions">
+      <a href="/projects" class="btn btn-outline btn-sm">Hủy</a>
+      <button type="submit" class="btn btn-accent btn-sm">{{ "Cập nhật" if project else "Tạo dự án" }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

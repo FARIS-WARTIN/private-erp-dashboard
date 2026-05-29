@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">📊 Dashboard</div>
+    <div class="page-subtitle">Tổng quan công việc</div>
+  </div>
+  <div>
+    <a href="/projects/new" class="btn btn-primary btn-sm">+ Dự án mới</a>
+    <a href="/tasks/new" class="btn btn-sm">+ Task mới</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Dự án</div>
+    <div class="kpi-value">{{ stats.total_projects }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Đang làm</div>
+    <div class="kpi-value">{{ stats.active_projects }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Task</div>
+    <div class="kpi-value">{{ stats.total_tasks }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Chờ duyệt</div>
+    <div class="kpi-value">{{ stats.pending_review }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Hoàn thành</div>
+    <div class="kpi-value">{{ stats.completed }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Anh Faris</div>
+    <div class="kpi-value">{{ stats.faris_tasks }}</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">
+    Công việc gần đây
+    <span class="count">{{ tasks|length }}</span>
+  </div>
+  {% if tasks %}
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Task</th><th>Dự án</th><th>Người</th><th>Trạng thái</th><th>Tiến độ</th></tr></thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td><a href="/tasks/{{ t.id }}" class="link">{{ t.subject[:50] }}{% if t.subject|length > 50 %}…{% endif %}</a></td>
+          <td>{% if t.project %}<span class="badge">{{ t.project.name[:18] }}</span>{% endif %}</td>
+          <td>{{ t.assignee }}</td>
+          <td><span class="badge">{{ t.status }}</span></td>
+          <td><div class="progress-bar"><div class="progress-fill" style="width:{{ t.progress }}%"></div></div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">Chưa có công việc</div>
+  {% endif %}
+</div>
+
+<div class="section">
+  <div class="section-title">
+    Dự án
+    <span class="count">{{ projects|length }}</span>
+  </div>
+  {% if projects %}
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Dự án</th><th>Tag</th><th>Trạng thái</th><th>Tiến độ</th></tr></thead>
+      <tbody>
+        {% for p in projects %}
+        <tr>
+          <td><a href="/projects/{{ p.id }}" class="link">{{ p.name }}</a></td>
+          <td><span class="badge">{{ p.tag }}</span></td>
+          <td><span class="badge">{{ p.status }}</span></td>
+          <td><div class="progress-bar"><div class="progress-fill" style="width:{{ p.percent }}%"></div></div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">Chưa có dự án</div>
+  {% endif %}
+</div>
+{% endblock %}

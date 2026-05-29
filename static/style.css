@@ -1,0 +1,125 @@
+/* Private ERP — Faris & Sóc */
+*{margin:0;padding:0;box-sizing:border-box}
+:root {
+  --bg: #f5f5f5;
+  --surface: #fff;
+  --surface2: #f0f0f0;
+  --border: #ddd;
+  --text: #333;
+  --text2: #888;
+  --accent: #1a73e8;
+  --radius: 6px;
+}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* Layout */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:10}
+.main-content{margin-left:220px;flex:1;padding:20px 24px;min-height:100vh}
+
+/* Sidebar brand */
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid var(--border)}
+.brand-logo{width:36px;height:36px;object-fit:contain}
+.brand-title{font-size:14px;font-weight:600;color:var(--text);display:block;line-height:1.2}
+.brand-sub{font-size:10px;color:var(--text2)}
+
+/* Sidebar nav */
+.sidebar-nav{flex:1;padding:8px 0}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 16px;color:var(--text2);text-decoration:none;font-size:13px;transition:all .15s}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--surface2);color:var(--accent);font-weight:600}
+.nav-icon{font-size:14px;width:20px;text-align:center}
+
+.sidebar-footer{padding:10px 16px;border-top:1px solid var(--border);text-align:center}
+.sidebar-clock{font-size:12px;color:var(--text2);font-variant-numeric:tabular-nums}
+
+/* Page header */
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.page-title{font-size:20px;font-weight:600;color:var(--text)}
+.page-subtitle{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn-primary:hover{opacity:.9}
+.btn-sm{padding:4px 10px;font-size:11px}
+.btn-icon{background:none;border:none;cursor:pointer;font-size:14px;padding:4px;border-radius:4px}
+.btn-icon:hover{background:var(--surface2)}
+
+/* KPI Cards */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.kpi-value{font-size:24px;font-weight:600;margin:2px 0}
+.kpi-label{font-size:10px;color:var(--text2);text-transform:uppercase}
+
+/* Section */
+.section{margin-bottom:20px}
+.section-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:4px}
+.section-title .count{font-size:11px;color:var(--text2);font-weight:400}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}
+th{background:var(--surface2);color:var(--text2);text-align:left;padding:7px 8px;font-size:11px;font-weight:500;border-bottom:1px solid var(--border)}
+td{padding:7px 8px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+td .link{color:var(--accent);text-decoration:none}
+td .link:hover{text-decoration:underline}
+
+/* Badge */
+.badge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:500;background:var(--surface2);color:var(--text2)}
+
+/* Progress bar */
+.progress-bar{background:var(--surface2);border-radius:3px;height:8px;overflow:hidden;min-width:40px}
+.progress-fill{height:100%;border-radius:3px;background:var(--accent)}
+
+/* Filters */
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;align-items:center}
+.filters label{color:var(--text2);font-size:11px}
+.filters select,.filters input{padding:4px 8px;border-radius:4px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:11px;outline:none}
+.filters select:focus,.filters input:focus{border-color:var(--accent)}
+.filter-sep{color:var(--border);margin:0 2px}
+
+/* Forms */
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:11px;color:var(--text2);margin-bottom:2px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:6px 8px;border-radius:4px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;outline:none;font-family:inherit}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group textarea{min-height:60px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Detail */
+.detail-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.detail-card h3{font-size:13px;color:var(--text);margin-bottom:8px}
+.detail-field{margin-bottom:6px}
+.detail-field .field-label{font-size:10px;color:var(--text2);display:block}
+.detail-field .field-value{font-size:13px}
+.detail-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.3);z-index:100;justify-content:center;align-items:center}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius);padding:20px;width:480px;max-width:90vw;border:1px solid var(--border)}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:12px}
+.modal-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:12px}
+
+/* Chart */
+.chart-container{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.chart-title{font-size:13px;color:var(--text);margin-bottom:6px;font-weight:500}
+.chart-bars{display:flex;gap:10px;align-items:flex-end;height:80px;padding-top:8px}
+.chart-bar{flex:1;border-radius:3px 3px 0 0;min-height:4px;background:var(--accent)}
+.chart-bar .bar-label{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--text2);white-space:nowrap}
+.chart-bar .bar-value{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--text)}
+
+/* Empty */
+.empty{text-align:center;padding:24px;color:var(--text2)}
+
+@media(max-width:768px){
+  .sidebar{width:50px}
+  .sidebar .brand-text,.sidebar .nav-item span:not(.nav-icon){display:none}
+  .sidebar .nav-item{justify-content:center;padding:10px}
+  .main-content{margin-left:50px;padding:14px}
+  .detail-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+}

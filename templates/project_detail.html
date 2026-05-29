@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} · Private ERP{% endblock %}
+{% block content %}
+{% set active = "projects" %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">📂 <span class="highlight">{{ project.name }}</span></div>
+    <div class="page-subtitle">{{ project.code }} · {{ project.tag }}</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="/projects/{{ project.id }}/edit" class="btn btn-outline btn-sm">✏️ Sửa</a>
+    <a href="/tasks/new?project={{ project.id }}" class="btn btn-accent btn-sm">➕ Task</a>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div>
+    <!-- Project Info -->
+    <div class="detail-card" style="margin-bottom:16px">
+      <h3>📋 Thông tin dự án</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="detail-field">
+          <span class="field-label">Trạng thái</span>
+          <span class="field-value"><span class="badge {% if project.status == 'Completed' %}bg-green{% elif project.status == 'Working' %}bg-orange{% elif project.status == 'Cancelled' %}bg-red{% else %}bg-gray{% endif %}">{{ project.status }}</span></span>
+        </div>
+        <div class="detail-field">
+          <span class="field-label">Tiến độ</span>
+          <div class="field-value"><div class="progress-bar" style="width:100px;display:inline-block;vertical-align:middle"><div class="progress-fill {% if project.percent >= 100 %}pf-green{% elif project.percent >= 50 %}pf-orange{% else %}pf-red{% endif %}" style="width:{{ project.percent }}%"></div></div> <span style="font-size:13px">{{ project.percent|int }}%</span></div>
+        </div>
+        <div class="detail-field">
+          <span class="field-label">Tag</span>
+          <span class="field-value"><span class="badge bg-blue">{{ project.tag }}</span></span>
+        </div>
+        <div class="detail-field">
+          <span class="field-label">Priority</span>
+          <span class="field-value">{{ project.priority }}</span>
+        </div>
+        {% if project.start_date %}
+        <div class="detail-field">
+          <span class="field-label">Bắt đầu</span>
+          <span class="field-value">{{ project.start_date }}</span>
+        </div>
+        {% endif %}
+        {% if project.end_date %}
+        <div class="detail-field">
+          <span class="field-label">Hạn chót</span>
+          <span class="field-value">{{ project.end_date }}</span>
+        </div>
+        {% endif %}
+      </div>
+      {% if project.description %}
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="field-label" style="margin-bottom:4px">Mô tả</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.6">{{ project.description }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Tasks -->
+    <div class="detail-card">
+      <h3>✅ Công việc <span style="font-weight:400;color:var(--text2);font-size:12px">({{ tasks|length }})</span></h3>
+      {% if tasks %}
+      <div class="tbl-wrap" style="border:none;padding:0">
+        <table style="min-width:auto">
+          <thead><tr><th>Task</th><th>Người</th><th>Trạng thái</th><th>Tiến độ</th><th>Hạn</th><th>📎</th><th></th></tr></thead>
+          <tbody>
+            {% for t in tasks %}
+            <tr>
+              <td><a href="/tasks/{{ t.id }}" class="link">{{ t.subject[:40] }}{% if t.subject|length > 40 %}…{% endif %}</a></td>
+              <td>{{ t.assignee }}</td>
+              <td><span class="badge {% if t.status == 'Completed' %}bg-green{% elif t.status == 'Working' %}bg-orange{% elif t.status == 'Pending Review' %}bg-purple{% else %}bg-gray{% endif %}">{{ t.status }}</span></td>
+              <td><div class="progress-bar"><div class="progress-fill {% if t.progress >= 100 %}pf-green{% elif t.progress >= 50 %}pf-orange{% else %}pf-red{% endif %}" style="width:{{ t.progress }}%"></div></div></td>
+              <td style="font-size:12px;color:var(--text2)">{% if t.exp_end_date %}{{ t.exp_end_date }}{% endif %}</td>
+              <td style="text-align:center">{% if t.file_refs and t.file_refs.strip() %}📎{% endif %}</td>
+              <td><a href="/tasks/{{ t.id }}/edit" class="btn-icon" title="Sửa">✏️</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty">Chưa có công việc. <a href="/tasks/new?project={{ project.id }}" class="link">Tạo task mới</a></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Sidebar: Reports -->
+  <div>
+    <div class="detail-card">
+      <h3>📝 Báo cáo <span style="font-weight:400;color:var(--text2);font-size:12px">({{ reports|length }})</span></h3>
+      <a href="/reports/new?project={{ project.id }}" class="btn btn-accent btn-sm" style="margin-bottom:10px;width:100%;justify-content:center">📝 Viết báo cáo</a>
+      {% if reports %}
+      <div style="display:flex;flex-direction:column;gap:8px">
+        {% for r in reports[:10] %}
+        <div style="padding:8px;background:var(--surface2);border-radius:6px">
+          <a href="/reports/{{ r.id }}" style="color:var(--accent);text-decoration:none;font-size:13px;font-weight:500">{{ r.title[:35] }}{% if r.title|length > 35 %}…{% endif %}</a>
+          <div style="font-size:10px;color:var(--text2);margin-top:2px">{{ r.report_type }} · {{ r.created_at.strftime('%Y-%m-%d') if r.created_at else '' }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty" style="padding:16px">Chưa có báo cáo</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

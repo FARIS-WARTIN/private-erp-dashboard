@@ -1,0 +1,101 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ "Sửa" if task else "Tạo" }} task · Private ERP{% endblock %}
+{% block content %}
+{% set active = "tasks" %}
+
+<div class="page-header">
+  <div>
+    <div class="page-title">{{ "✏️" if task else "➕" }} <span class="highlight">{{ "Sửa" if task else "Tạo" }} công việc</span></div>
+  </div>
+  <a href="/tasks" class="btn btn-outline btn-sm">← Quay lại</a>
+</div>
+
+<div style="max-width:700px">
+  <form method="post" class="detail-card">
+    <div class="form-group">
+      <label>Tiêu đề *</label>
+      <input type="text" name="subject" required value="{{ task.subject if task else '' }}" placeholder="VD: Hoàn thiện API basemap">
+    </div>
+    <div class="form-group">
+      <label>Mô tả</label>
+      <textarea name="description" rows="3" placeholder="Chi tiết công việc...">{{ task.description if task else '' }}</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Dự án</label>
+        <select name="project_id" id="project_select" onchange="location.href='/tasks/new?project='+this.value">
+          <option value="">— Không —</option>
+          {% for p in projects %}
+          <option value="{{ p.id }}" {% if (task and task.project_id == p.id) or (selected_project == p.id) %}selected{% endif %}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Người thực hiện</label>
+        <select name="assignee">
+          <option value="Onyx" {% if task and task.assignee == 'Onyx' %}selected{% endif %}>🐿️ Onyx</option>
+          <option value="Faris" {% if task and task.assignee == 'Faris' %}selected{% endif %}>👤 Faris</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Trạng thái</label>
+        <select name="status">
+          {% for s in ['Open','Working','Pending Review','Completed'] %}
+          <option value="{{ s }}" {% if task and task.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Priority</label>
+        <select name="priority">
+          {% for p in ['High','Medium','Low'] %}
+          <option value="{{ p }}" {% if task and task.priority == p %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Ngày bắt đầu</label>
+        <input type="date" name="exp_start_date" value="{{ task.exp_start_date if task else '' }}">
+      </div>
+      <div class="form-group">
+        <label>Deadline</label>
+        <input type="date" name="exp_end_date" value="{{ task.exp_end_date if task else '' }}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Tiến độ %</label>
+      <input type="number" name="progress" min="0" max="100" value="{{ task.progress|int if task else 0 }}">
+    </div>
+
+    <!-- NEW: Parent Task -->
+    <div class="form-group">
+      <label>Task cha (sub-task của)</label>
+      <select name="parent_id">
+        <option value="">— Không có —</option>
+        {% for t in tasks %}
+        <option value="{{ t.id }}" {% if task and task.parent_id == t.id %}selected{% endif %}>
+          {{ t.subject[:60] }}{% if t.subject|length > 60 %}…{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- NEW: File References -->
+    <div class="form-group">
+      <label>📎 File / Báo cáo</label>
+      <textarea name="file_refs" rows="3" placeholder="Mỗi dòng 1 đường dẫn file hoặc ID báo cáo
+VD: D:\projects\basemap\data.gpkg
+VD: RPT-2024-001">{{ task.file_refs if task else '' }}</textarea>
+    </div>
+
+    <div class="modal-actions">
+      <a href="/tasks" class="btn btn-outline btn-sm">Hủy</a>
+      <button type="submit" class="btn btn-accent btn-sm">{{ "Cập nhật" if task else "Tạo task" }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
